@@ -87,7 +87,7 @@ export async function initNext(args: InitNextArgs): Promise<InitNextResult> {
   })
 
   if (configurationResult.success === false) {
-    installSpinner.stop(configurationResult.reason, 1)
+    installSpinner.error(configurationResult.reason)
     return { ...configurationResult, isSrcDir, success: false }
   }
 
@@ -98,7 +98,7 @@ export async function initNext(args: InitNextArgs): Promise<InitNextResult> {
     versionOrTag: args['--payload-version'] ?? DEFAULT_PAYLOAD_VERSION_TAG,
   })
   if (!installSuccess) {
-    installSpinner.stop('Failed to install dependencies', 1)
+    installSpinner.error('Failed to install dependencies')
     return {
       ...configurationResult,
       isSrcDir,

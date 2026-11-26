@@ -102,7 +102,7 @@ async function runPayloadGenerate(args: {
     return
   }
 
-  spinner.stop(`Could not generate ${artifact}`, 1)
+  spinner.error(`Could not generate ${artifact}`)
   warning(`Run '${getRunCommand(packageManager)} ${command}' later. ${result.error}`)
 }
 
@@ -203,14 +203,16 @@ export async function createProject(
 
   if ('template' in args) {
     if (args.template.type === 'plugin') {
-      spinner.message('Configuring Plugin...')
+      spinner.start('Configuring Plugin...')
       configurePluginProject({ projectDirPath: projectDir, projectName })
+      spinner.stop('Plugin configured')
     } else {
-      spinner.message('Configuring Payload...')
+      spinner.start('Configuring Payload...')
       await configurePayloadConfig({
         dbType: dbDetails?.type,
         projectDirOrConfigPath: { projectDir },
       })
+      spinner.stop('Payload configured')
     }
   }
 
@@ -230,18 +232,18 @@ export async function createProject(
   }
 
   if (!cliArgs['--no-deps']) {
-    info(`Using ${packageManager}.\n`)
-    spinner.message('Installing dependencies...')
+    info(`Using ${packageManager}.`)
+    spinner.start('Installing dependencies...')
     const result = await installDeps({ cliArgs, packageManager, projectDir })
     if (result) {
       spinner.stop('Successfully installed Payload and dependencies')
 
       await runProjectCodegen({ packageManager, projectDir, spinner })
     } else {
-      spinner.stop('Error installing dependencies', 1)
+      spinner.error('Error installing dependencies')
     }
   } else {
-    spinner.stop('Dependency installation skipped')
+    info('Dependency installation skipped')
   }
 
   if (!cliArgs['--no-git']) {

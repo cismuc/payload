@@ -15,7 +15,7 @@ export async function parseTemplate(
     return template
   }
 
-  const response = await p.select<{ label: string; value: string }[], string>({
+  const response = await p.select<string>({
     message: 'Choose project template',
     options: validTemplates.map((p) => {
       return {
